@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRØNTIER DTS 2027</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jost/index.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0c0c;--bg2:#141414;--bg3:#1c1c1c;
+  --text:#f0ede6;--text2:#a09d97;--text3:#5c5a57;
+  --sand:#c9a06a;--sand-dim:rgba(201,160,106,0.12);
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.14);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;font-weight:300;-webkit-font-smoothing:antialiased}
+
+/* ── LUCIDE ICON SYSTEM ──────────────────────────────
+   Two-tone: sand = content icons / text3 = nav icons
+   Five contexts only: accordion leads, card heads,
+   hero stats, outcome cards, phase headers.
+   Everything else stays text-only — restraint = brand.
+─────────────────────────────────────────────────── */
+.lucide{stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;display:block;flex-shrink:0}
+/* Content icons — sand, draws the eye to key ideas */
+.ic{width:16px;height:16px;stroke:var(--sand)}
+.ic-lg{width:22px;height:22px;stroke:var(--sand);opacity:.75}
+/* Navigation icons — muted, structural, don't compete */
+.ic-nav{width:15px;height:15px;stroke:var(--text3)}
+.ic-hero{width:18px;height:18px;stroke:var(--text3);opacity:.5}
+.ic-ph{width:14px;height:14px;stroke:var(--text3);opacity:.65}
+
+/* ── HERO ── */
+.hero{position:relative;padding:4rem 1.5rem 3rem;text-align:center;border-bottom:1px solid var(--border2);overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(201,160,106,.07) 0%,transparent 70%);pointer-events:none}
+.hero-mark{font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;color:var(--sand);margin-bottom:1.5rem;font-weight:400;position:relative}
+.hero-wordmark{font-size:clamp(1.8rem,6vw,3.5rem);font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--text);margin-bottom:.4rem;line-height:1;position:relative}
+.hero-wordmark span{color:var(--sand)}
+.hero-sub{font-size:.68rem;letter-spacing:.3em;text-transform:uppercase;color:var(--text2);margin-bottom:2rem;font-weight:400;position:relative}
+.hero-rule{width:1px;height:32px;background:var(--border2);margin:0 auto 2rem;position:relative}
+.hero-stats{display:flex;justify-content:center;gap:2.5rem;flex-wrap:wrap;position:relative}
+.hero-stats > div{display:flex;flex-direction:column;align-items:center}
+.ic-hero{margin-bottom:.45rem}
+.hstat-n{font-size:1.6rem;font-weight:700;color:var(--text);display:block;line-height:1;margin-bottom:.3rem}
+.hstat-l{font-size:.56rem;letter-spacing:.26em;text-transform:uppercase;color:var(--text3);font-weight:400}
+
+/* ── NAV ── */
+.tab-nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--bg);position:sticky;top:0;z-index:10;scrollbar-width:none}
+.tab-nav::-webkit-scrollbar{display:none}
+.tab-btn{font-family:'Jost',sans-serif;font-size:.56rem;letter-spacing:.24em;text-transform:uppercase;font-weight:400;color:var(--text3);background:none;border:none;border-bottom:1px solid transparent;padding:1rem 1.25rem;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--sand);border-bottom-color:var(--sand)}
+
+/* ── LAYOUT ── */
+.wrap{max-width:860px;margin:0 auto;padding:0 1.25rem}
+.sec{display:none;padding:1.5rem 0 3rem}
+.sec.on{display:block}
+
+/* ── ACCORDION ── */
+.acc-group{border-top:1px solid var(--border)}
+.acc{border-bottom:1px solid var(--border)}
+.acc-btn{
+  width:100%;background:none;border:none;border-left:2px solid transparent;
+  cursor:pointer;padding:1.1rem 1rem;
+  display:flex;align-items:center;gap:.85rem;
+  text-align:left;color:inherit;font-family:inherit;
+  transition:border-color .2s,background .15s;
+}
+.acc-btn:hover{background:rgba(255,255,255,.02)}
+.acc-btn.open{border-left-color:var(--sand);background:rgba(201,160,106,.04)}
+/* Icon brightens when open */
+.acc-btn.open .ic-nav{stroke:var(--sand);opacity:.8}
+.acc-text{flex:1;min-width:0}
+.acc-lbl{font-size:.52rem;letter-spacing:.28em;text-transform:uppercase;color:var(--sand);font-weight:400;display:block;margin-bottom:.22rem;line-height:1}
+.acc-title{font-size:.9rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text);display:block;line-height:1.25}
+.acc-btn:not(.open) .acc-title{color:var(--text2)}
+.acc-toggle{
+  width:22px;height:22px;flex-shrink:0;border-radius:50%;
+  border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  color:var(--sand);font-size:1rem;font-weight:300;line-height:1;
+  transition:transform .3s ease,border-color .2s;
+}
+.acc-btn.open .acc-toggle{transform:rotate(45deg);border-color:var(--sand)}
+.acc-body{height:0;overflow:hidden;transition:height .32s ease}
+.acc-inner{padding:.25rem 1rem 1.75rem}
+
+/* ── TYPOGRAPHY ── */
+.lbl{font-size:.54rem;letter-spacing:.28em;text-transform:uppercase;color:var(--sand);font-weight:400;margin-bottom:.5rem;display:block}
+.stitle{font-size:1.3rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--text);margin-bottom:.55rem;line-height:1.2}
+.sdesc{font-size:.86rem;color:var(--text2);line-height:1.8;margin-bottom:1.75rem;font-weight:300}
+.rule{border:none;border-top:1px solid var(--border);margin:1.5rem 0}
+
+/* ── STATEMENT ── */
+.stmt{border-left:1px solid var(--sand);padding:1rem 1.25rem;margin-bottom:1.1rem}
+.stmt-l{font-size:.54rem;letter-spacing:.26em;text-transform:uppercase;color:var(--sand);margin-bottom:.35rem;font-weight:400}
+.stmt-t{font-size:.88rem;color:var(--text);line-height:1.85;font-weight:300}
+
+/* ── QUOTE ── */
+.q-block{padding:1.75rem 1rem;text-align:center;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:1.5rem 0}
+.q-text{font-size:.9rem;font-weight:300;color:var(--text2);line-height:1.9;letter-spacing:.03em;max-width:520px;margin:0 auto;font-style:italic}
+.q-cite{font-size:.54rem;letter-spacing:.26em;text-transform:uppercase;color:var(--sand);margin-top:1rem;font-weight:400}
+
+/* ── GRID CARDS ── */
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;margin-bottom:1.5rem;border:1px solid var(--border)}
+.gc{background:var(--bg2);padding:1.4rem 1.25rem}
+/* Icon + heading on same row */
+.gc-head{display:flex;align-items:center;gap:.55rem;margin-bottom:.65rem}
+.gc-head h3{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text);font-weight:600;margin-bottom:0;flex:1}
+.gc p{font-size:.82rem;color:var(--text2);line-height:1.7;font-weight:300}
+.gc.at{border-top:1px solid var(--sand)}
+
+/* ── TIMELINE ── */
+.tl-note{font-size:.78rem;color:var(--text2);line-height:1.8;padding:1rem 1.1rem;border:1px solid var(--border);margin-bottom:1.5rem;font-weight:300}
+.tl-note strong{color:var(--sand);font-weight:500}
+.ev-list{display:flex;flex-direction:column;gap:1px}
+.ev{display:flex;align-items:center;gap:.9rem;padding:.9rem 1rem;background:var(--bg2);border-left:1px solid transparent;transition:background .15s,border-color .15s}
+.ev:hover{background:var(--bg3);border-left-color:var(--border2)}
+.ev.conf{background:var(--bg3);border-left:1px solid var(--sand)}
+.ev.skip{opacity:.28;text-decoration:line-through}
+.ev-date{font-size:.58rem;letter-spacing:.13em;text-transform:uppercase;color:var(--text3);min-width:82px;flex-shrink:0;font-weight:400}
+.ev.conf .ev-date{color:var(--sand)}
+.ev-num{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:600}
+.ns{background:var(--sand-dim);color:var(--sand);border:1px solid rgba(201,160,106,.2)}
+.nc{background:var(--sand);color:var(--bg)}
+.nx{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.ev-body{flex:1;min-width:0}
+.ev-title{font-size:.85rem;font-weight:500;color:var(--text);letter-spacing:.02em}
+.ev.conf .ev-title{color:var(--text)}
+.ev-sub{font-size:.72rem;color:var(--text3);margin-top:.18rem;font-weight:300}
+.ev-desc{font-size:.78rem;color:var(--text2);line-height:1.7;margin-top:.35rem;font-weight:300}
+.ev-cat{font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;padding:.18rem .6rem;border:1px solid;flex-shrink:0;font-weight:400}
+.cat-f{border-color:rgba(201,160,106,.3);color:var(--sand)}
+.cat-m{border-color:var(--border2);color:var(--text2)}
+.cat-r{border-color:var(--border);color:var(--text3)}
+.ev.session{align-items:flex-start;padding:1rem 1rem}
+.ev.session .ev-date{padding-top:.1rem}
+.ev.session .ev-num{margin-top:.1rem}
+.cat-divider{font-size:.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--text3);padding:.5rem 1rem;background:var(--bg);border-left:1px solid var(--border);font-weight:400}
+
+/* ── ROLE ── */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;border:1px solid var(--border);margin-bottom:1.25rem}
+.rp{background:var(--bg2)}
+.rp-hd{padding:.8rem 1.2rem;font-size:.54rem;letter-spacing:.24em;text-transform:uppercase;font-weight:600;border-bottom:1px solid var(--border)}
+.rp-hd.cur{color:var(--text3)}
+.rp-hd.nw{color:var(--sand)}
+.rp-body{padding:1.2rem}
+.ri{display:flex;align-items:flex-start;gap:.65rem;margin-bottom:.85rem}
+.ri-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-top:8px}
+.dot-dim{background:var(--text3)}
+.dot-sand{background:var(--sand)}
+.ri-t{font-size:.84rem;font-weight:500;color:var(--text);line-height:1.4}
+.ri-t.dim{opacity:.35;font-weight:300}
+.ri-s{font-size:.72rem;color:var(--text3);margin-top:.2rem;font-weight:300}
+
+/* ── TRANSITION STEPS ── */
+.tsteps{margin-bottom:1.5rem}
+.tstep{display:flex;gap:1.1rem;position:relative}
+.tstep:not(:last-child)::after{content:'';position:absolute;left:10px;top:24px;bottom:0;width:1px;background:var(--border)}
+.tdot{width:20px;height:20px;border-radius:50%;background:var(--bg3);border:1px solid var(--sand);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.56rem;font-weight:600;color:var(--sand);position:relative;z-index:1;margin-top:3px}
+.tbody{padding-bottom:1.5rem}
+.t-period{font-size:.54rem;letter-spacing:.24em;text-transform:uppercase;color:var(--sand);margin-bottom:.22rem;font-weight:400}
+.t-title{font-size:.86rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text);margin-bottom:.35rem}
+.t-desc{font-size:.81rem;color:var(--text2);line-height:1.78;font-weight:300}
+
+/* ── PHASE CARDS ── */
+.phase-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;border:1px solid var(--border);margin-bottom:1.5rem}
+.ph{background:var(--bg2);padding:1.4rem 1.25rem;position:relative}
+.ph::before{content:'';position:absolute;top:0;left:0;right:0;height:1px}
+.ph1::before{background:var(--sand)}
+.ph2::before{background:rgba(255,255,255,.22)}
+.ph3::before{background:rgba(255,255,255,.07)}
+/* Icon + label row at top of each phase card */
+.ph-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.25rem}
+.ph-l{font-size:.54rem;letter-spacing:.24em;text-transform:uppercase;color:var(--text3);font-weight:400}
+.ph-title{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text);font-weight:600;margin-bottom:.75rem}
+.ph-desc{font-size:.81rem;color:var(--text2);line-height:1.68;margin-bottom:.85rem;font-weight:300}
+.ph-item{font-size:.76rem;display:flex;align-items:flex-start;gap:.45rem;margin-bottom:.38rem;color:var(--text2)}
+.ph-dot{width:3px;height:3px;border-radius:50%;background:var(--sand);flex-shrink:0;margin-top:8px;opacity:.7}
+
+/* ── OUTCOME CARDS (icon replaces ghost number) ── */
+.outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;border:1px solid var(--border);margin-bottom:1.5rem}
+.oc{padding:1.5rem 1.25rem;background:var(--bg2)}
+.oc-title{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text);font-weight:600;margin-bottom:.45rem;margin-top:.65rem}
+.oc-desc{font-size:.78rem;color:var(--text3);line-height:1.62;font-weight:300}
+
+/* ── DESTINATION CARDS ── */
+.dest-card{background:var(--bg2);border:1px solid var(--border)}
+.dest-base{font-size:.66rem;color:var(--text3);padding:.35rem 1.1rem .6rem;border-bottom:1px solid var(--border);font-weight:400;letter-spacing:.06em;display:block}
+.dest-badge{display:inline-flex;align-items:center;gap:.35rem;font-size:.52rem;letter-spacing:.15em;text-transform:uppercase;font-weight:600;padding:.26rem .75rem;margin:.65rem 1.1rem .05rem;border:1px solid;border-radius:2px}
+.badge-ywam{color:var(--sand);border-color:var(--sand);background:var(--sand-dim)}
+.badge-indep{color:var(--text3);border-color:var(--border2)}
+.dest-body{padding:1rem 1.1rem 1.25rem}
+.dest-context{font-size:.8rem;color:var(--text2);line-height:1.75;margin-bottom:1rem;font-weight:300}
+.dest-tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:1rem}
+.dest-tag{font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;padding:.18rem .5rem;border:1px solid var(--border2);color:var(--text2);font-weight:400}
+.dest-details{display:flex;flex-direction:column;gap:.45rem}
+.dest-row{font-size:.77rem;color:var(--text2);display:flex;gap:.65rem;align-items:flex-start;font-weight:300}
+.dest-row-l{font-size:.5rem;letter-spacing:.16em;text-transform:uppercase;color:var(--text3);min-width:50px;padding-top:.15rem;font-weight:400;flex-shrink:0}
+
+/* ── OUTREACH NOTE ── */
+.outreach-note{font-size:.8rem;color:var(--text2);line-height:1.8;padding:1rem 1.1rem;border:1px solid var(--sand);margin-bottom:1.5rem;font-weight:300}
+.outreach-note strong{color:var(--sand);font-weight:600}
+
+/* ── PREP STEPS ── */
+.prep-list{display:flex;flex-direction:column;gap:1px;margin-bottom:1.5rem}
+.prep-item{background:var(--bg2);padding:1rem 1.25rem;display:flex;gap:1rem;align-items:flex-start}
+.prep-num{font-size:.52rem;letter-spacing:.18em;color:var(--text3);font-weight:400;min-width:1.5rem;padding-top:.22rem}
+.prep-body{}
+.prep-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
+.prep-head .ic{flex-shrink:0}
+.prep-title{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text);font-weight:600}
+.prep-desc{font-size:.79rem;color:var(--text3);line-height:1.65;font-weight:300}
+
+/* ── FOOTER ── */
+.footer-line{text-align:center;padding:1.5rem 0 0;font-size:.52rem;letter-spacing:.3em;text-transform:uppercase;color:var(--text3)}
+
+/* ── MOBILE ── */
+@media(max-width:640px){
+  .hero{padding:2.5rem 1.25rem 2rem}
+  .hero-wordmark{font-size:1.75rem;letter-spacing:.16em}
+  .hero-sub{font-size:.6rem;letter-spacing:.2em;margin-bottom:1.75rem}
+  .hero-stats{gap:1.25rem 2rem}
+  .hstat-n{font-size:1.35rem}
+  .hstat-l{font-size:.5rem;letter-spacing:.18em}
+  .tab-btn{padding:.85rem .85rem;font-size:.5rem;letter-spacing:.16em}
+  .wrap{padding:0 .85rem}
+  .sec{padding:1.25rem 0 2.5rem}
+  .acc-btn{padding:.95rem .85rem}
+  .acc-title{font-size:.84rem}
+  .acc-inner{padding:.2rem .85rem 1.5rem}
+  .stitle{font-size:1.1rem}
+  .sdesc{font-size:.82rem;margin-bottom:1.5rem}
+  .role-grid{grid-template-columns:1fr}
+  .ev.session{
+    display:grid;grid-template-columns:22px 1fr;
+    grid-template-areas:"num body" ". meta";
+    gap:.28rem .6rem;padding:.85rem .85rem;
+  }
+  .ev.session .ev-num{grid-area:num;width:22px;height:22px;margin-top:.1rem}
+  .ev.session .ev-body{grid-area:body}
+  .ev.session .ev-date{grid-area:meta;min-width:auto;font-size:.52rem}
+  .ev.session .ev-cat{display:none}
+  .ev:not(.session){flex-wrap:wrap;gap:.35rem;padding:.8rem .85rem}
+  .ev:not(.session) .ev-date{min-width:auto}
+  .ev:not(.session) .ev-sub{width:100%}
+  .ev-title{font-size:.82rem}
+  .ev-desc{font-size:.77rem}
+  .cat-divider{padding:.45rem .85rem}
+  .tl-note{padding:.9rem 1rem;font-size:.74rem}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <p class="hero-mark">Pasadena, CA · Formation & Leadership</p>
+  <h1 class="hero-wordmark">FR<span>Ø</span>NTIER DTS</h1>
+  <p class="hero-sub">Discipleship Training School · 2027 Cohort</p>
+  <div class="hero-rule"></div>
+  <div class="hero-stats">
+    <div>
+      <i data-lucide="calendar" class="lucide ic-hero"></i>
+      <span class="hstat-n">12</span><span class="hstat-l">Sessions</span>
+    </div>
+    <div>
+      <i data-lucide="star" class="lucide ic-hero"></i>
+      <span class="hstat-n">2</span><span class="hstat-l">Conferences</span>
+    </div>
+    <div>
+      <i data-lucide="clock" class="lucide ic-hero"></i>
+      <span class="hstat-n">14</span><span class="hstat-l">Weeks</span>
+    </div>
+    <div>
+      <i data-lucide="globe" class="lucide ic-hero"></i>
+      <span class="hstat-n">+Outreach</span><span class="hstat-l">Overseas Trip</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" onclick="show('overview',this)">Overview</button>
+  <button class="tab-btn" onclick="show('timeline',this)">2027 Schedule</button>
+  <button class="tab-btn" onclick="show('outreach',this)">Outreach Trip</button>
+  <button class="tab-btn" onclick="show('role',this)">Leadership Transition</button>
+</nav>
+
+<div class="wrap">
+
+<!-- ══════ OVERVIEW ══════ -->
+<div id="sec-overview" class="sec on">
+  <div class="acc-group">
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="eye" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Vision & Mission</span><span class="acc-title">Why We Build This</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="stmt">
+          <div class="stmt-l">Vision</div>
+          <div class="stmt-t">To ensure Frontier's expansion is rooted in spiritual depth and cultural integrity by cultivating a missionally engaged community that carries Frontier's DNA into every sphere of influence — locally and beyond. This vision calls for a deep bench of spiritually mature, capable leaders who preserve our values, multiply our culture, and faithfully steward growth.</div>
+        </div>
+        <div class="stmt">
+          <div class="stmt-l">Mission</div>
+          <div class="stmt-t">To establish a localized Discipleship Training School that intentionally forms believers in the core essentials of faith, leadership, and mission. Through this DTS, we will equip individuals to walk in their calling, lead within Frontier, and birth new ministry and missional expressions. The DTS will serve as a leadership pipeline, developing current and emerging leaders who embody Frontier's theology, practices, and way of life.</div>
+        </div>
+        <div class="q-block" style="margin-top:1.25rem">
+          <p class="q-text">"Renewing the beauty of Jesus on the frontiers of modern culture."</p>
+          <p class="q-cite">FRØNTIER Church · Pasadena</p>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="zap" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Strategic Rationale</span><span class="acc-title">Why Now</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sdesc" style="margin-bottom:1.25rem">As Frontier grows, we must proactively preserve and transmit our DNA before growth outpaces formation.</p>
+        <div class="g3">
+          <div class="gc at"><div class="gc-head"><i data-lucide="anchor" class="lucide ic"></i><h3>Preserve Our DNA</h3></div><p>Proactively transmit Frontier's theology, practices, and way of life to every person entering our community — not assuming it happens by proximity alone.</p></div>
+          <div class="gc at"><div class="gc-head"><i data-lucide="users" class="lucide ic"></i><h3>Build Leadership Capacity</h3></div><p>Increase leadership readiness by developing current and emerging leaders from within our own community — people who already carry Frontier's culture.</p></div>
+          <div class="gc at"><div class="gc-head"><i data-lucide="git-branch" class="lucide ic"></i><h3>Create Pathways</h3></div><p>Open clear pathways for ministry expression and multiplication — from Community Group leadership to launching neighborhood missional expressions.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="shield" class="lucide ic"></i><h3>Sustain Long-Term Health</h3></div><p>A deep roster of spiritually formed leaders protects against cultural drift and sustains faithfulness through every season of growth.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="book-open" class="lucide ic"></i><h3>Formation Over Information</h3></div><p>Teaching always serves formation. The DTS integrates theology, practice, and lived obedience — not producing knowledgeable spectators, but faithful participants.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="repeat" class="lucide ic"></i><h3>A Scalable Model</h3></div><p>A repeatable cohort model that grows with Frontier and can adapt for future seasons, new campuses, or multiplying communities.</p></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="layers" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Program Design</span><span class="acc-title">How It Works</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <p class="sdesc" style="margin-bottom:1.25rem">A 14-week cohort journey combining weekly sessions, small groups, two activation conferences, and an optional overseas outreach trip.</p>
+        <div class="g3">
+          <div class="gc"><div class="gc-head"><i data-lucide="calendar" class="lucide ic"></i><h3>Weekly Sessions</h3></div><p>Saturday morning gatherings covering 12 core essentials spanning spiritual formation, leadership capacity, missional identity, and communal faithfulness.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="users" class="lucide ic"></i><h3>Cohort Groups</h3></div><p>Small relational groups meeting twice monthly for processing, accountability, coaching, and application — the classroom reinforced through community.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="star" class="lucide ic"></i><h3>Two Conferences</h3></div><p>Opening Activation Conference (Jan 22–23) launches the cohort. Closing Commissioning Conference (Apr 25–26) sends participants into their next season.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="map-pin" class="lucide ic"></i><h3>Practicum</h3></div><p>Participants engage family, work, and neighborhood as the lived laboratory of formation. Obedience in ordinary life is the measure of what's been received.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="mic" class="lucide ic"></i><h3>Teaching Model</h3></div><p>Internal leaders and staff serve as primary culture carriers. Select external voices who align with Frontier's DNA are invited for specific sessions.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="globe" class="lucide ic"></i><h3>Overseas Outreach</h3></div><p>Optional 1–2 week mission trip in June–July 2027. Thailand runs through YWAM Chiang Mai. France and Philippines are independent trips.</p></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="send" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Pipeline Outcomes</span><span class="acc-title">Where Graduates Go</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="g3">
+          <div class="gc"><div class="gc-head"><i data-lucide="award" class="lucide ic"></i><h3>Step Into Leadership</h3></div><p>Community Group leaders, ministry team members, and servant roles throughout Frontier's existing structures and ministries.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="send" class="lucide ic"></i><h3>Launch Ministry Expressions</h3></div><p>Birth new local ministries, missional communities, or neighborhood expressions aligned with Frontier's vision for Pasadena and beyond.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="trending-up" class="lucide ic"></i><h3>Enter Advanced Pathways</h3></div><p>Internships, staff residencies, or advanced leadership development tracks within or beyond Frontier.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="compass" class="lucide ic"></i><h3>Walk in Calling Clarity</h3></div><p>Greater clarity around God-given gifting, calling, and responsibility in every domain — home, work, and neighborhood.</p></div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════ 2027 SCHEDULE ══════ -->
+<div id="sec-timeline" class="sec">
+  <div class="tl-note">
+    <strong>Format:</strong> Saturday morning sessions · Conferences run Friday evening through Saturday night · <strong>Cohort groups</strong> meet on alternating weeks · Easter weekend skipped (Good Friday Mar 26, Easter Mar 28) · MLK Day weekend avoided via late-January launch
+  </div>
+  <div class="acc-group">
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="calendar" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">January 2027</span><span class="acc-title">Opening Conference & Session 1</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="ev-list">
+          <div class="ev conf">
+            <div class="ev-date">Jan 22 – 23</div><div class="ev-num nc">★</div>
+            <div class="ev-body"><div class="ev-title">Opening Activation Conference</div><div class="ev-sub">Friday evening through Saturday night · Vision cast, community formation, worship, and activation</div></div>
+          </div>
+          <div class="cat-divider">Foundational Topics · Sessions 1 – 6</div>
+          <div class="ev session">
+            <div class="ev-date">Sat · Jan 30</div><div class="ev-num ns">1</div>
+            <div class="ev-body"><div class="ev-title">Knowing God</div><div class="ev-desc">A deep encounter with God's character, nature, and attributes — relational knowing, not doctrinal data. Participants walk away with a richer, truer understanding of who they're walking with.</div></div>
+            <div class="ev-cat cat-f">Foundational</div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="calendar" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">February 2027</span><span class="acc-title">Sessions 2 – 5</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="ev-list">
+          <div class="ev session"><div class="ev-date">Sat · Feb 6</div><div class="ev-num ns">2</div><div class="ev-body"><div class="ev-title">Hearing God's Voice</div><div class="ev-desc">Learning to recognize and respond to God through Scripture, prayer, and the Holy Spirit. Practical exercises and testimonies that shape a lifetime habit of listening.</div></div><div class="ev-cat cat-f">Foundational</div></div>
+          <div class="ev session"><div class="ev-date">Sat · Feb 13</div><div class="ev-num ns">3</div><div class="ev-body"><div class="ev-title">The Father Heart of God</div><div class="ev-desc">Experiencing God as a loving Father — addressing distorted views rooted in broken relationships or trauma. A healing, reorienting session that frees people for genuine discipleship.</div></div><div class="ev-cat cat-f">Foundational</div></div>
+          <div class="ev session"><div class="ev-date">Sat · Feb 20</div><div class="ev-num ns">4</div><div class="ev-body"><div class="ev-title">The Holy Spirit</div><div class="ev-desc">Understanding the person, role, and gifts of the Holy Spirit in the life of the believer and the body. Practical activation and theological grounding held together.</div></div><div class="ev-cat cat-f">Foundational</div></div>
+          <div class="ev session"><div class="ev-date">Sat · Feb 27</div><div class="ev-num ns">5</div><div class="ev-body"><div class="ev-title">Lordship of Christ</div><div class="ev-desc">What it means to surrender every area — work, finances, relationships, ambitions — to Jesus' authority. Obedience as a total way of life, not a category or momentary decision.</div></div><div class="ev-cat cat-f">Foundational</div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="calendar" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">March 2027</span><span class="acc-title">Sessions 6 – 8 & Easter Break</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="ev-list">
+          <div class="ev session"><div class="ev-date">Sat · Mar 6</div><div class="ev-num ns">6</div><div class="ev-body"><div class="ev-title">Identity in Christ</div><div class="ev-desc">Discovering true value, worth, and purpose as defined by God's design — not performance, comparison, or cultural identity. The bedrock of sustainable ministry and healthy leadership.</div></div><div class="ev-cat cat-f">Foundational</div></div>
+          <div class="cat-divider">Mission & Ministry Focus · Sessions 7 – 11</div>
+          <div class="ev session"><div class="ev-date">Sat · Mar 13</div><div class="ev-num ns">7</div><div class="ev-body"><div class="ev-title">The Biblical Christian Worldview</div><div class="ev-desc">Developing a comprehensive Christian perspective on culture, truth, society, and vocation. Equipping participants to engage their world with theological clarity and missional confidence.</div></div><div class="ev-cat cat-m">Mission & Ministry</div></div>
+          <div class="ev session"><div class="ev-date">Sat · Mar 20</div><div class="ev-num ns">8</div><div class="ev-body"><div class="ev-title">Intercession and Worship</div><div class="ev-desc">Learning prayer strategies — intercession, lament, petition, prophetic prayer — while entering authentic Spirit-led worship. Both as foundations for missional living.</div></div><div class="ev-cat cat-m">Mission & Ministry</div></div>
+          <div class="ev skip"><div class="ev-date">Sat · Mar 27</div><div class="ev-num nx">—</div><div class="ev-body"><div class="ev-title">No Session — Easter Weekend</div><div class="ev-sub">Good Friday Mar 26 · Easter Sunday Mar 28 · Rest and family worship</div></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="calendar" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">April 2027</span><span class="acc-title">Sessions 9 – 12 & Closing Conference</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="ev-list">
+          <div class="ev session"><div class="ev-date">Sat · Apr 3</div><div class="ev-num ns">9</div><div class="ev-body"><div class="ev-title">Spiritual Warfare</div><div class="ev-desc">Understanding the believer's spiritual authority in Christ and how to engage battles wisely — clarity on the enemy, the armor of God, and the posture of those who live from victory.</div></div><div class="ev-cat cat-m">Mission & Ministry</div></div>
+          <div class="ev session"><div class="ev-date">Sat · Apr 10</div><div class="ev-num ns">10</div><div class="ev-body"><div class="ev-title">Evangelism</div><div class="ev-desc">Sharing the Gospel naturally, boldly, and contextually — practical tools for narrative evangelism, relational witness, and the Great Commission as a lifestyle rather than an event.</div></div><div class="ev-cat cat-m">Mission & Ministry</div></div>
+          <div class="ev session"><div class="ev-date">Sat · Apr 17</div><div class="ev-num ns">11</div><div class="ev-body"><div class="ev-title">The Kingdom of God</div><div class="ev-desc">Understanding God's rule and reign in all spheres — family, culture, work, and society. The theological framework that connects Sunday faith to the way we live on Monday morning.</div></div><div class="ev-cat cat-m">Mission & Ministry</div></div>
+          <div class="cat-divider">Relational Development · Session 12 · Capstone</div>
+          <div class="ev session"><div class="ev-date">Sat · Apr 24</div><div class="ev-num ns">12</div><div class="ev-body"><div class="ev-title">Relationships and Community</div><div class="ev-desc">Building healthy relationships, communication, and living in biblical community. This capstone synthesizes every prior theme into a vision of the covenantal, interdependent life of the body of Christ.</div></div><div class="ev-cat cat-r">Relational</div></div>
+          <div class="ev conf"><div class="ev-date">Apr 25 – 26</div><div class="ev-num nc">★</div><div class="ev-body"><div class="ev-title">Closing Commissioning Conference</div><div class="ev-sub">Friday evening through Saturday night · Celebration, commissioning, and sending</div></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="globe" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">June – July 2027 · Optional</span><span class="acc-title">Overseas Outreach Trip</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="ev-list">
+          <div class="ev conf"><div class="ev-date">1 – 2 Weeks</div><div class="ev-num nc">✦</div><div class="ev-body"><div class="ev-title">Overseas Outreach Trip</div><div class="ev-sub">France or Philippines (independent) · Thailand (YWAM Chiang Mai) · Timing confirmed per destination</div></div></div>
+        </div>
+        <p style="font-size:.78rem;color:var(--text3);margin-top:1rem;line-height:1.7;font-weight:300">See the Outreach Trip tab for full destination details, partnership information, and preparation process.</p>
+      </div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════ OUTREACH TRIP ══════ -->
+<div id="sec-outreach" class="sec">
+  <div class="outreach-note">
+    <strong>Important:</strong> Only Thailand is in official partnership with <strong>YWAM (Youth With A Mission)</strong> — Chiang Mai base. France and Philippines are <strong>independent trips, not YWAM-affiliated</strong>, operating through separate local ministry partnerships to be confirmed. · <strong>Timing:</strong> June – July 2027 · <strong>Duration:</strong> 1–2 weeks
+  </div>
+  <div class="acc-group">
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="map-pin" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">🇫🇷 Western Europe · Independent</span><span class="acc-title">France</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="dest-card">
+          <span class="dest-base">Independent Trip · Paris, Île-de-France</span>
+          <span class="dest-badge badge-indep">Independent · Not YWAM</span>
+          <div class="dest-body">
+            <p class="dest-context">France is one of the least-evangelized nations in the Western world — deeply secular, post-Christian, and spiritually searching. Paris is a global crossroads of culture, philosophy, and unreached peoples, with large North African and Middle Eastern immigrant communities. Outreach here means engaging a world that has heard of Jesus but has rarely encountered Him.</p>
+            <div class="dest-tags"><span class="dest-tag">Post-Christian Culture</span><span class="dest-tag">Street Evangelism</span><span class="dest-tag">Arts & Café Ministry</span><span class="dest-tag">Muslim Outreach</span><span class="dest-tag">Prayer Walking</span></div>
+            <div class="dest-details">
+              <div class="dest-row"><span class="dest-row-l">Context</span>Less than 2% evangelical Christian; deeply secular urban culture</div>
+              <div class="dest-row"><span class="dest-row-l">Ministry</span>Street evangelism, prayer walking historic sites, café outreach, local church partnership</div>
+              <div class="dest-row"><span class="dest-row-l">Duration</span>1–2 weeks · June or July 2027</div>
+              <div class="dest-row"><span class="dest-row-l">Best For</span>Those called to Europe, secular culture engagement, or arts-based ministry</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="heart" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">🇵🇭 Southeast Asia · Independent</span><span class="acc-title">Philippines</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="dest-card">
+          <span class="dest-base">Independent Trip · Metro Manila</span>
+          <span class="dest-badge badge-indep">Independent · Not YWAM</span>
+          <div class="dest-body">
+            <p class="dest-context">The Philippines is the heart of Christianity in Asia — a majority-Christian nation with deep faith and a strong sending culture. Manila and surrounding communities are rich in vibrant local church partnerships, urban poverty ministry, and island evangelism opportunities. This is a context where the Gospel is welcomed and participants experience the joy of laboring alongside Filipino believers.</p>
+            <div class="dest-tags"><span class="dest-tag">Urban Poverty</span><span class="dest-tag">Children's Ministry</span><span class="dest-tag">Community Development</span><span class="dest-tag">Church Partnership</span><span class="dest-tag">Island Outreach</span></div>
+            <div class="dest-details">
+              <div class="dest-row"><span class="dest-row-l">Context</span>80%+ Catholic; significant unreached Muslim minority on southern islands</div>
+              <div class="dest-row"><span class="dest-row-l">Ministry</span>Community outreach, children's and youth programs, local church partnership, feeding ministries</div>
+              <div class="dest-row"><span class="dest-row-l">Duration</span>1–2 weeks · June or July 2027</div>
+              <div class="dest-row"><span class="dest-row-l">Best For</span>Those called to Asia, compassion ministry, or collaborative church-based mission</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="flame" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">🇹🇭 Southeast Asia · YWAM Partner</span><span class="acc-title">Thailand</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="dest-card">
+          <span class="dest-base">YWAM Chiang Mai · Northern Thailand</span>
+          <span class="dest-badge badge-ywam">✦ Official YWAM Partnership</span>
+          <div class="dest-body">
+            <p class="dest-context">Thailand is a Buddhist nation with one of the most active YWAM presences in all of Asia. The Chiang Mai base is a major hub for regional mission, hill tribe ministry, and anti-human trafficking work. Less than 1% of Thais are evangelical Christians — making this one of the most spiritually unreached nations on earth. This trip is for those willing to step into hard, long-term kingdom ground.</p>
+            <div class="dest-tags"><span class="dest-tag">Buddhist Context</span><span class="dest-tag">Unreached Peoples</span><span class="dest-tag">Hill Tribe Ministry</span><span class="dest-tag">Anti-Trafficking</span><span class="dest-tag">Prayer & Intercession</span></div>
+            <div class="dest-details">
+              <div class="dest-row"><span class="dest-row-l">Context</span>Less than 1% evangelical; majority Theravada Buddhist; numerous unreached hill tribes</div>
+              <div class="dest-row"><span class="dest-row-l">Ministry</span>YWAM base ministry, village outreach, prayer walks, anti-trafficking awareness, hill tribe visits</div>
+              <div class="dest-row"><span class="dest-row-l">Duration</span>1–2 weeks · June or July 2027</div>
+              <div class="dest-row"><span class="dest-row-l">Best For</span>Those called to unreached peoples, intercession, Southeast Asia, or justice ministry</div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="clipboard" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">How It Works</span><span class="acc-title">Preparation Process</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="prep-list">
+          <div class="prep-item"><div class="prep-num">01</div><div class="prep-body"><div class="prep-head"><i data-lucide="compass" class="lucide ic"></i><div class="prep-title">Choose a Destination</div></div><div class="prep-desc">Participants prayerfully select from France, Philippines, or Thailand. Decision made during the DTS — ideally by March 2027.</div></div></div>
+          <div class="prep-item"><div class="prep-num">02</div><div class="prep-body"><div class="prep-head"><i data-lucide="clipboard" class="lucide ic"></i><div class="prep-title">Apply & Register</div></div><div class="prep-desc">Thailand participants apply through YWAM Chiang Mai. France and Philippines register through local ministry partners (TBD). Early registration ensures housing and team placement.</div></div></div>
+          <div class="prep-item"><div class="prep-num">03</div><div class="prep-body"><div class="prep-head"><i data-lucide="users" class="lucide ic"></i><div class="prep-title">Raise Support</div></div><div class="prep-desc">Trip costs covered through personal support raising. Estimated cost: $2,000–$4,000 per participant depending on destination.</div></div></div>
+          <div class="prep-item"><div class="prep-num">04</div><div class="prep-body"><div class="prep-head"><i data-lucide="mic" class="lucide ic"></i><div class="prep-title">Pre-Trip Briefing</div></div><div class="prep-desc">Dedicated preparation session at the April Closing Conference covers cultural context, spiritual posture, logistics, and team formation for each destination group.</div></div></div>
+          <div class="prep-item"><div class="prep-num">05</div><div class="prep-body"><div class="prep-head"><i data-lucide="globe" class="lucide ic"></i><div class="prep-title">Depart & Serve</div></div><div class="prep-desc">1–2 weeks on the ground — engaging evangelism, community ministry, prayer, and the joy of living out the Great Commission in a cross-cultural context.</div></div></div>
+          <div class="prep-item"><div class="prep-num">06</div><div class="prep-body"><div class="prep-head"><i data-lucide="message-circle" class="lucide ic"></i><div class="prep-title">Return & Debrief</div></div><div class="prep-desc">A community debrief upon return — sharing testimonies, processing what was learned, and discerning how the experience shapes next steps in calling and leadership.</div></div></div>
+        </div>
+        <div class="stmt" style="margin-top:.5rem">
+          <div class="stmt-l">Why Outreach</div>
+          <div class="stmt-t">The DTS forms people in the truth. The outreach trip tests and deepens that formation in the fire of real mission. Nothing cements identity, calling, and the reality of spiritual warfare quite like standing in an unreached place and proclaiming the goodness of Jesus. This trip is not an add-on — it is the completion of what began in January.</div>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+  <div class="q-block">
+    <p class="q-text">"For the eagerly awaiting creation waits for the revealing of the sons and daughters of God."</p>
+    <p class="q-cite">Romans 8:19</p>
+  </div>
+</div>
+
+<!-- ══════ LEADERSHIP TRANSITION ══════ -->
+<div id="sec-role" class="sec">
+  <div class="acc-group">
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="arrow-left-right" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Abraham's Role</span><span class="acc-title">Before & After Transition</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="role-grid">
+          <div class="rp">
+            <div class="rp-hd cur">Before Transition</div>
+            <div class="rp-body">
+              <div class="ri"><div class="ri-dot dot-dim"></div><div><div class="ri-t dim">Primary Face of Youth Ministry</div><div class="ri-s">Day-to-day presence, teaching, and relational leadership with students</div></div></div>
+              <div class="ri"><div class="ri-dot dot-dim"></div><div><div class="ri-t dim">Full Youth Operations Management</div><div class="ri-s">All administrative, relational, and programmatic youth ministry oversight</div></div></div>
+              <div class="ri"><div class="ri-dot dot-dim"></div><div><div class="ri-t dim">External Consulting Work</div><div class="ri-s">Time and energy directed toward consulting engagements outside Frontier</div></div></div>
+              <div class="ri"><div class="ri-dot dot-dim"></div><div><div class="ri-t dim">DTS as Future Vision Only</div><div class="ri-s">Discipleship Training School remains an idea without dedicated development capacity</div></div></div>
+            </div>
+          </div>
+          <div class="rp">
+            <div class="rp-hd nw">After Transition</div>
+            <div class="rp-body">
+              <div class="ri"><div class="ri-dot dot-sand"></div><div><div class="ri-t">DTS Director & Developer</div><div class="ri-s">Primary architect of the Frontier DTS — design, build, and execute the program</div></div></div>
+              <div class="ri"><div class="ri-dot dot-sand"></div><div><div class="ri-t">Youth Strategic Oversight</div><div class="ri-s">Boyoon takes the face of youth ministry; Abraham retains operations and strategic direction</div></div></div>
+              <div class="ri"><div class="ri-dot dot-sand"></div><div><div class="ri-t">Friday Nights & Sunday Oversight</div><div class="ri-s">Continued oversight of young adults Friday nights, Sunday worship, and leader development</div></div></div>
+              <div class="ri"><div class="ri-dot dot-sand"></div><div><div class="ri-t">Support-Funded Kingdom Work</div><div class="ri-s">Consulting reprioritized; personal support raising offsets financial need during startup</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="user" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Youth Ministry</span><span class="acc-title">Boyoon's Role</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="stmt" style="border-left-color:var(--border2)">
+          <div class="stmt-l" style="color:var(--text2)">Boyoon's Role</div>
+          <div class="stmt-t">Boyoon will increasingly serve as the face of Frontier's youth ministry — the primary relational presence, teaching voice, and pastoral touchpoint for students. This is not a sudden handoff but a gradual, supported transition that honors continuity for youth and families, while freeing Abraham to fulfill his calling as a formation leader for the broader Frontier community.</div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="flag" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Phase-by-Phase</span><span class="acc-title">Transition Roadmap</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="tsteps">
+          <div class="tstep"><div class="tdot">1</div><div class="tbody"><div class="t-period">Phase 1 · Now – July 2026</div><div class="t-title">Foundation & Support Raising</div><div class="t-desc">Begin transition of youth ministry face to Boyoon. Abraham initiates personal support raising — targeting Phase 1 funds by July/August 2026 to seed DTS development. Consulting begins to wind down. Preliminary curriculum conversations with Sue, Phil, and Christian.</div></div></div>
+          <div class="tstep"><div class="tdot">2</div><div class="tbody"><div class="t-period">Phase 2 · Sep – Dec 2026</div><div class="t-title">Preparation & Mobilization</div><div class="t-desc">Dedicated DTS development time — curriculum architecture, teaching schedule, cohort structure, and speaker lineup. Boyoon is the primary face of youth ministry. Abraham's DTS Director role is active and resourced. Phase 2 support targeted by end of 2026.</div></div></div>
+          <div class="tstep"><div class="tdot">3</div><div class="tbody"><div class="t-period">Phase 3 · Jan – Apr 2027</div><div class="t-title">DTS Cohort 1 Launch & Execution</div><div class="t-desc">The 2027 DTS is live. Abraham leads weekly sessions, manages cohort facilitators, shepherds participants, and iterates in real time. Youth ministry runs smoothly under Boyoon. Abraham available for strategic questions and major events.</div></div></div>
+          <div class="tstep"><div class="tdot">4</div><div class="tbody"><div class="t-period">Phase 4 · Jun – Jul 2027</div><div class="t-title">Outreach Trip & Post-Cohort Evaluation</div><div class="t-desc">Graduating participants depart on the optional overseas outreach trip. Simultaneously, Abraham and leadership conduct post-cohort evaluation. Planning begins for Cohort 2, and graduates are deployed into Frontier's leadership infrastructure.</div></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="briefcase" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Operational Framework</span><span class="acc-title">Resource & Support Plan</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="phase-row">
+          <div class="ph ph1">
+            <div class="ph-top"><div><div class="ph-l">Phase 1 Support</div></div><i data-lucide="sprout" class="lucide ic-ph"></i></div>
+            <div class="ph-title">Seed Funding</div>
+            <div class="ph-desc">First-phase personal support raised by July–August 2026 to fund DTS development work through the preparation period (Sep–Dec 2026).</div>
+            <div class="ph-item"><div class="ph-dot"></div>Target: August 2026</div>
+            <div class="ph-item"><div class="ph-dot"></div>Purpose: Development capacity (Sep–Dec 2026)</div>
+            <div class="ph-item"><div class="ph-dot"></div>Source: Personal support network</div>
+            <div class="ph-item"><div class="ph-dot"></div>Offsets reduction in consulting income</div>
+          </div>
+          <div class="ph ph2">
+            <div class="ph-top"><div><div class="ph-l">Phase 2 Support</div></div><i data-lucide="zap" class="lucide ic-ph"></i></div>
+            <div class="ph-title">Launch Funding</div>
+            <div class="ph-desc">Second-phase support secured by Q4 2026 – Q1 2027 to sustain Abraham's full DTS Director capacity through the 2027 cohort and beyond.</div>
+            <div class="ph-item"><div class="ph-dot"></div>Target: Q4 2026 – Q1 2027</div>
+            <div class="ph-item"><div class="ph-dot"></div>Enables full-time DTS focus</div>
+            <div class="ph-item"><div class="ph-dot"></div>Consulting fully wound down</div>
+            <div class="ph-item"><div class="ph-dot"></div>Purpose: Cohort 1 execution (Jan–Apr 2027)</div>
+          </div>
+          <div class="ph ph3">
+            <div class="ph-top"><div><div class="ph-l">Phase 3 & Beyond</div></div><i data-lucide="refresh-cw" class="lucide ic-ph"></i></div>
+            <div class="ph-title">Sustainable Support</div>
+            <div class="ph-desc">If Frontier sees fruit from the DTS initiative, future salary subsidization from the church becomes a natural next step — recognizing the DTS as core infrastructure.</div>
+            <div class="ph-item"><div class="ph-dot"></div>Dependent on Cohort 1 evaluation</div>
+            <div class="ph-item"><div class="ph-dot"></div>Potential salary subsidization from Frontier</div>
+            <div class="ph-item"><div class="ph-dot"></div>Scalable for future cohorts</div>
+            <div class="ph-item"><div class="ph-dot"></div>Long-term: DTS as fully funded church ministry</div>
+          </div>
+        </div>
+        <div class="g3">
+          <div class="gc"><div class="gc-head"><i data-lucide="clock" class="lucide ic"></i><h3>Strategic Leadership Time</h3></div><p>Abraham's capacity concentrated toward designing, building, and executing the DTS — not distributed across youth, young adults, and consulting.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="trending-down" class="lucide ic"></i><h3>Consulting Reprioritized</h3></div><p>External consulting deprioritized as support funding comes in — creating focused, uninterrupted bandwidth to build a formation program with excellence.</p></div>
+          <div class="gc"><div class="gc-head"><i data-lucide="user" class="lucide ic"></i><h3>Youth Ministry Transfer</h3></div><p>Day-to-day weight transfers to Boyoon — freeing Abraham for the DTS while ensuring youth are well-led and spiritually cared for.</p></div>
+        </div>
+      </div></div>
+    </div>
+
+    <div class="acc">
+      <button class="acc-btn" onclick="toggleAcc(this)">
+        <i data-lucide="target" class="lucide ic-nav"></i>
+        <div class="acc-text"><span class="acc-lbl">Long-Term Vision</span><span class="acc-title">Expected Outcomes</span></div>
+        <div class="acc-toggle">+</div>
+      </button>
+      <div class="acc-body"><div class="acc-inner">
+        <div class="outcomes">
+          <div class="oc"><i data-lucide="link" class="lucide ic-lg"></i><div class="oc-title">Shared DNA</div><div class="oc-desc">A community formed by shared language, convictions, and values — reproduced across every new generation at Frontier.</div></div>
+          <div class="oc"><i data-lucide="users" class="lucide ic-lg"></i><div class="oc-title">Leadership Depth</div><div class="oc-desc">A deeper roster of prepared, faithful leaders ready to step into Community Groups, ministry teams, and beyond.</div></div>
+          <div class="oc"><i data-lucide="sprout" class="lucide ic-lg"></i><div class="oc-title">Ministry Fruitfulness</div><div class="oc-desc">Increased fruitfulness as graduates launch expressions and serve as faithful ambassadors in Pasadena and beyond.</div></div>
+          <div class="oc"><i data-lucide="layers" class="lucide ic-lg"></i><div class="oc-title">Scalable Model</div><div class="oc-desc">A repeatable formation engine that grows with Frontier and can multiply for future seasons and campuses.</div></div>
+        </div>
+        <div class="q-block">
+          <p class="q-text">"This Discipleship Training School is not a program, but a formation engine. It ensures that as Frontier expands, our leadership and spiritual bench grows deeper without growing thinner — remaining faithful to who God has called us to be while equipping people to lead boldly and serve faithfully."</p>
+          <p class="q-cite">FRØNTIER DTS Proposal · January 2026</p>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+  <p class="footer-line">FRØNTIER · Pasadena, CA · 2033 E Washington · hello@frontierchurch.us</p>
+</div>
+
+</div><!-- /.wrap -->
+
+<script>
+function toggleAcc(btn) {
+  const body = btn.nextElementSibling;
+  const inner = body.querySelector('.acc-inner');
+  const isOpen = btn.classList.contains('open');
+  if (isOpen) {
+    body.style.height = body.scrollHeight + 'px';
+    body.offsetHeight;
+    body.style.height = '0';
+    btn.classList.remove('open');
+  } else {
+    btn.classList.add('open');
+    body.style.height = inner.scrollHeight + 'px';
+    setTimeout(() => { if (btn.classList.contains('open')) body.style.height = 'auto'; }, 340);
+  }
+}
+function show(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('on');
+  btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.addEventListener('DOMContentLoaded', () => {
+  lucide.createIcons();
+  const visibleSec = document.querySelector('.sec.on');
+  if (visibleSec) {
+    const first = visibleSec.querySelector('.acc-btn');
+    if (first) { first.classList.add('open'); first.nextElementSibling.style.height = 'auto'; }
+  }
+});
+</script>
+</body>
+</html>
